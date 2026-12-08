@@ -70,6 +70,7 @@ const Set<String> _publicRoutes = {
   '/subscriptions',
   '/membership-detail',
   '/your-vehicle',
+  '/notifications',
   '/customer-care',
   '/vehicle-type',
   '/vehicle-brand',

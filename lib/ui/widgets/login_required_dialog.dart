@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../data/app_state.dart';
 import '../auth_page.dart';
 
 Future<void> showLoginRequiredDialog(BuildContext context) async {
-  await showDialog<void>(
+  final shouldLogin = await showDialog<bool>(
     context: context,
     builder: (ctx) {
       return AlertDialog(
@@ -12,26 +11,13 @@ Future<void> showLoginRequiredDialog(BuildContext context) async {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.of(ctx).pop();
+              Navigator.of(ctx).pop(false);
             },
             child: const Text('Continue as Guest'),
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.of(ctx).pop();
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => AuthPage(
-                    onFinished: () async {
-                      // After login, attempt to perform pending action from storage
-                      final action = await AppState.takePendingAction();
-                      if (action == null) return;
-                      // Let originating pages re-dispatch based on pending action presence
-                      // No-op here; pages will check and perform on next build.
-                    },
-                  ),
-                ),
-              );
+              Navigator.of(ctx).pop(true);
             },
             child: const Text('Log In'),
           ),
@@ -39,4 +25,24 @@ Future<void> showLoginRequiredDialog(BuildContext context) async {
       );
     },
   );
+
+  if (shouldLogin != true || !context.mounted) return;
+
+  var loggedIn = false;
+  await Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (authCtx) => AuthPage(
+        onFinished: () {
+          loggedIn = true;
+          if (Navigator.of(authCtx).canPop()) {
+            Navigator.of(authCtx).pop();
+          }
+        },
+      ),
+    ),
+  );
+
+  if (loggedIn && context.mounted && context is Element) {
+    context.markNeedsBuild();
+  }
 }
