@@ -3,6 +3,7 @@ import '../models/subscription.dart';
 import '../data/subscription_api.dart';
 import '../data/app_state.dart';
 import '../utils/app_error.dart';
+import 'widgets/login_required_dialog.dart';
 
 const accent = Color(0xFF00E5FF);
 const cardColor = Color(0xFF222222);
@@ -345,6 +346,10 @@ class _SubscriptionDetailPageState extends State<SubscriptionDetailPage> {
   }
 
   Future<void> _subscribe(SubscriptionPlan plan) async {
+    if (!AppState.isAuthenticated) {
+      await showLoginRequiredDialog(context);
+      return;
+    }
     final phone = (AppState.phoneNumber ?? _phoneCtrl.text.trim());
     if (phone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter a phone number')));

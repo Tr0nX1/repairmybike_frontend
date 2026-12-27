@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'dart:async';
 import '../data/booking_api.dart';
 import '../data/order_api.dart';
@@ -439,7 +440,7 @@ class _BookingListPageState extends State<BookingListPage> {
     final updatedAt = b['updated_at'];
     final customer = b['customer'] as Map<String, dynamic>?;
     final custName = customer?['name'] ?? '';
-    final services = (b['services'] as List?) ?? const [];
+    final services = (b['booking_services'] as List?) ?? (b['services'] as List?) ?? const [];
     final apptDate = b['appointment_date'];
     final apptTime = b['appointment_time'];
     final location = (b['service_location'] ?? '').toString();
@@ -458,7 +459,10 @@ class _BookingListPageState extends State<BookingListPage> {
         ? 'Location: ${location == 'home' ? 'Home' : 'Workshop'}'
         : '';
 
-    return Container(
+    return InkWell(
+      onTap: isSparePartOrder ? null : () => context.push('/bookings/$id'),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
       decoration: BoxDecoration(
         color: card,
         borderRadius: BorderRadius.circular(16),
@@ -676,8 +680,8 @@ class _BookingListPageState extends State<BookingListPage> {
                       side: BorderSide(color: border),
                       foregroundColor: Colors.white,
                     ),
-                    onPressed: _loading ? null : _search,
-                    child: const Text('Refresh'),
+                    onPressed: () => context.push('/bookings/$id'),
+                    child: const Text('View Details'),
                   ),
                 ),
               if (isSparePartOrder)
@@ -698,6 +702,7 @@ class _BookingListPageState extends State<BookingListPage> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -885,7 +890,7 @@ class _BookingListPageState extends State<BookingListPage> {
 
   void _openFeedback(Map<String, dynamic> b) {
     final isSparePartOrder = b['isSparePartOrder'] == true;
-    final services = (b['services'] as List?) ?? const [];
+    final services = (b['booking_services'] as List?) ?? (b['services'] as List?) ?? const [];
     
     // For service bookings, targetId is the first service id.
     // For spare parts, targetId is the first item id.

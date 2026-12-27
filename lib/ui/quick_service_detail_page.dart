@@ -332,7 +332,12 @@ class _QuickServiceDetailsPageState extends State<QuickServiceDetailsPage> {
                       const SizedBox(height: 16),
                       // Simple HTML preview or plain text for now
                       Text(
-                        _config!.rulesHtml.replaceAll('<br>', '\n').replaceAll(RegExp(r'<[^>]*>'), ''),
+                        _config!.rulesHtml
+                            .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+                            .replaceAll(RegExp(r'</(p|li|div)>', caseSensitive: false), '\n')
+                            .replaceAll(RegExp(r'<[^>]*>'), '')
+                            .replaceAll(RegExp(r'\n{2,}'), '\n')
+                            .trim(),
                         style: TextStyle(color: cs.onSurface.withValues(alpha: 0.8), height: 1.5),
                       ),
                       const SizedBox(height: 48),

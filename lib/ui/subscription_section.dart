@@ -29,7 +29,7 @@ class SubscriptionSection extends ConsumerWidget {
         const SizedBox(height: 12),
         asyncPlans.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => _errorBox('Failed to load subscriptions: ${err.toString()}'),
+          error: (err, _) => _errorBox(AppError.sanitize(err, fallback: 'Failed to load subscriptions')),
           data: (plans) {
             final filtered = plans.where((p) => _isMembershipPlan(p)).toList();
             if (filtered.isEmpty) {

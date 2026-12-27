@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../data/admin_api.dart';
 
 class CmsPanelPage extends ConsumerStatefulWidget {
   const CmsPanelPage({super.key});
@@ -60,39 +61,52 @@ class _CmsPanelPageState extends ConsumerState<CmsPanelPage> {
           ),
           SizedBox(
             height: 120,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: 3,
-              itemBuilder: (context, index) => Container(
-                width: 200,
-                margin: const EdgeInsets.only(right: 12, bottom: 12),
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(8),
-                  image: const DecorationImage(
-                    image: NetworkImage('https://via.placeholder.com/400x200'),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      right: 4,
-                      top: 4,
-                      child: CircleAvatar(
-                        radius: 12,
-                        backgroundColor: Colors.red,
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.close, size: 14, color: Colors.white),
-                          onPressed: () {},
+            child: FutureBuilder<Map<String, dynamic>>(
+              future: AdminApi().getBanners(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final raw = snapshot.data;
+                final list = (raw?['results'] ?? raw?['data'] ?? []) as List;
+                if (list.isEmpty) {
+                  return const Center(child: Text('No active banners configured'));
+                }
+                return ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: list.length,
+                  itemBuilder: (context, index) {
+                    final banner = list[index] as Map<String, dynamic>;
+                    final imgUrl = (banner['image_url'] ?? banner['image'] ?? '').toString();
+                    return Container(
+                      width: 200,
+                      margin: const EdgeInsets.only(right: 12, bottom: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[850],
+                        borderRadius: BorderRadius.circular(8),
+                        image: imgUrl.startsWith('http')
+                            ? DecorationImage(image: NetworkImage(imgUrl), fit: BoxFit.cover)
+                            : null,
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          color: Colors.black54,
+                          child: Text(
+                            (banner['title'] ?? 'Banner').toString(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 12),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
+                    );
+                  },
+                );
+              },
             ),
           ),
           Padding(

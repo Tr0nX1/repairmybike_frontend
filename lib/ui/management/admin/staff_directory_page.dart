@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../data/admin_api.dart';
 
 class StaffDirectoryPage extends ConsumerStatefulWidget {
   const StaffDirectoryPage({super.key});
@@ -22,13 +23,15 @@ class _StaffDirectoryPageState extends ConsumerState<StaffDirectoryPage> {
   Future<void> _fetchStaff() async {
     setState(() => _isLoading = true);
     try {
-      // Mock data for UI development since endpoint might be empty
-      await Future.delayed(const Duration(milliseconds: 800));
-      _staffList = [
-        {'id': 1, 'name': 'John Mechanic', 'role': 'mechanic', 'identifier': '9876543210', 'is_active': true},
-        {'id': 2, 'name': 'Sarah Admin', 'role': 'admin', 'identifier': 'admin@repairmybike.com', 'is_active': true},
-        {'id': 3, 'name': 'Mike Staff', 'role': 'staff', 'identifier': '9988776655', 'is_active': true},
-      ];
+      final dynamic res = await AdminApi().getStaffDirectory();
+      if (res is List) {
+        _staffList = res;
+      } else if (res is Map) {
+        final candidates = res['results'] ?? res['data'];
+        _staffList = candidates is List ? candidates : [];
+      } else {
+        _staffList = [];
+      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));

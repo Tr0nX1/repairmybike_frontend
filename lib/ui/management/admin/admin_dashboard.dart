@@ -24,8 +24,15 @@ class AdminDashboardPage extends ConsumerWidget {
       ),
       body: statsAsync.when(
         data: (stats) {
-          final bookingStats = stats['booking_status'] ?? {};
-          final paymentStats = stats['payment_status'] ?? {};
+          final bookingStats = (stats['booking_status'] is Map ? stats['booking_status'] as Map : const {});
+          final paymentStats = (stats['payment_status'] is Map ? stats['payment_status'] as Map : const {});
+          final totalCount = stats['total_assigned'] ?? stats['total_bookings'] ?? 0;
+          final pendingCount = stats['pending'] ?? bookingStats['pending'] ?? 0;
+          final confirmedCount = stats['confirmed'] ?? bookingStats['confirmed'] ?? 0;
+          final inProgressCount = stats['in_progress'] ?? bookingStats['in_progress'] ?? 0;
+          final completedCount = stats['completed_today'] ?? bookingStats['completed'] ?? 0;
+          final pendingCashAmount = stats['pending_cash_amount'];
+          final lowStockCount = stats['low_stock_parts_count'] ?? paymentStats['pending'] ?? 0;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -47,27 +54,27 @@ class AdminDashboardPage extends ConsumerWidget {
                   children: [
                     StatCard(
                       title: 'Total Bookings',
-                      value: '${stats['total_bookings'] ?? 0}',
+                      value: '$totalCount',
                       icon: Icons.analytics_outlined,
                       color: Colors.blue,
                     ),
                     StatCard(
-                      title: 'Completed',
-                      value: '${bookingStats['completed'] ?? 0}',
+                      title: 'Completed Today',
+                      value: '$completedCount',
                       icon: Icons.check_circle_outline,
                       color: Colors.green,
                     ),
                     StatCard(
-                      title: 'Revenue (Approx)',
-                      value: '₹${(bookingStats['completed'] ?? 0) * 1200}', // Mock calculation
+                      title: 'Pending Cash',
+                      value: pendingCashAmount != null ? '₹${pendingCashAmount.toString()}' : '₹0',
                       icon: Icons.currency_rupee,
-                      color: Colors.green,
+                      color: Colors.orange,
                     ),
                     StatCard(
-                      title: 'Pending Payout',
-                      value: '${paymentStats['pending'] ?? 0}',
+                      title: 'Low Stock Parts',
+                      value: '$lowStockCount',
                       icon: Icons.history_outlined,
-                      color: Colors.orange,
+                      color: Colors.red,
                     ),
                   ],
                 ),
@@ -89,12 +96,14 @@ class AdminDashboardPage extends ConsumerWidget {
                   child: BarChart(
                     BarChartData(
                       alignment: BarChartAlignment.spaceAround,
-                      maxY: 20,
+                      maxY: [pendingCount, confirmedCount, inProgressCount, completedCount, 5]
+                          .map((v) => (v as num).toDouble())
+                          .reduce((a, b) => a > b ? a : b) + 2,
                       barGroups: [
-                        _makeGroupData(0, (bookingStats['pending'] ?? 0).toDouble(), Colors.orange),
-                        _makeGroupData(1, (bookingStats['confirmed'] ?? 0).toDouble(), Colors.blue),
-                        _makeGroupData(2, (bookingStats['in_progress'] ?? 0).toDouble(), Colors.purple),
-                        _makeGroupData(3, (bookingStats['completed'] ?? 0).toDouble(), Colors.green),
+                        _makeGroupData(0, (pendingCount as num).toDouble(), Colors.orange),
+                        _makeGroupData(1, (confirmedCount as num).toDouble(), Colors.blue),
+                        _makeGroupData(2, (inProgressCount as num).toDouble(), Colors.purple),
+                        _makeGroupData(3, (completedCount as num).toDouble(), Colors.green),
                       ],
                       titlesData: FlTitlesData(
                         show: true,

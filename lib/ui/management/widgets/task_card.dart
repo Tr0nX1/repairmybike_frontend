@@ -16,10 +16,15 @@ class TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final customer = booking['customer'] ?? {};
-    final vehicle = booking['vehicle_model'] ?? {};
-    final brand = vehicle['vehicle_brand'] ?? {};
-    final status = booking['booking_status'] ?? 'pending';
+    final customer = booking['customer'] is Map ? booking['customer'] as Map : const {};
+    final rawVehicle = booking['vehicle_model'];
+    final vehicle = rawVehicle is Map ? rawVehicle : const {};
+    final rawBrand = vehicle['vehicle_brand'];
+    final brand = rawBrand is Map ? rawBrand : const {};
+    final vehicleBrandName = (booking['vehicle_brand_name'] ?? brand['name'] ?? '').toString().trim();
+    final vehicleModelName = (booking['vehicle_model_name'] ?? vehicle['name'] ?? 'Vehicle').toString().trim();
+    final vehicleDisplay = vehicleBrandName.isNotEmpty ? '$vehicleBrandName $vehicleModelName' : vehicleModelName;
+    final status = (booking['booking_status'] ?? 'pending').toString();
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
@@ -46,7 +51,7 @@ class TaskCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                '${brand['name'] ?? ''} ${vehicle['name'] ?? ''}',
+                vehicleDisplay,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),

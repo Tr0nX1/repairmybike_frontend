@@ -84,22 +84,38 @@ class SubscriptionPlan {
   });
 
   factory SubscriptionPlan.fromJson(Map<String, dynamic> json) {
+    final rawBenefits = json['benefits'];
+    final Map<String, dynamic> parsedBenefits;
+    if (rawBenefits is Map<String, dynamic>) {
+      parsedBenefits = rawBenefits;
+    } else if (rawBenefits is Map) {
+      parsedBenefits = {for (final e in rawBenefits.entries) e.key.toString(): e.value};
+    } else if (rawBenefits is List) {
+      parsedBenefits = {
+        for (int i = 0; i < rawBenefits.length; i++) 'benefit_${i + 1}': rawBenefits[i],
+      };
+    } else {
+      parsedBenefits = <String, dynamic>{};
+    }
+
     return SubscriptionPlan(
       id: (json['id'] as num).toInt(),
       name: json['name'] as String? ?? '',
       slug: json['slug'] as String? ?? '',
       description: json['description'] as String? ?? '',
       imageUrl: json['image'] as String?,
-      benefits: (json['benefits'] as Map<String, dynamic>?) ?? <String, dynamic>{},
+      benefits: parsedBenefits,
       benefitsList: ((json['benefits_list'] as List?) ?? const [])
-          .map((e) => Benefit.fromJson(e as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map(Benefit.fromJson)
           .toList(),
       services: ((json['services'] as List?) ?? const [])
           .map((e) => e?.toString() ?? '')
           .where((s) => s.isNotEmpty)
           .toList(),
       includedServicesDetails: ((json['included_services_details'] as List?) ?? const [])
-          .map((e) => IncludedServiceDetail.fromJson(e as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map(IncludedServiceDetail.fromJson)
           .toList(),
       originalPrice: (json['original_price'] is num)
           ? json['original_price'] as num

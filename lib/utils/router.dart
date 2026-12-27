@@ -75,8 +75,6 @@ const Set<String> _publicRoutes = {
   '/vehicle-type',
   '/vehicle-brand',
   '/vehicle-name',
-  '/vehicle-model-year',
-  '/vehicle-fuel',
   '/quick-service',
   '/quick-service-history',
   '/terms-and-conditions',

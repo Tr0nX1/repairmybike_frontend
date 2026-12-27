@@ -11,7 +11,7 @@ void main() {
 
     // 1. Setup authenticated state
     await AppState.setAuth(phone: '+910000000001', session: 's1', refresh: 'r1');
-    await AppState.setVehicle(name: 'Pulsar', type: 'Bike', brand: 'BAJAJ');
+    await AppState.setVehicle(name: 'Pulsar', type: 'Bike', brand: 'BAJAJ', syncToBackend: false);
     await AppState.setProfile(name: 'User One', addr: 'Addr1', mail: 'one@example.com');
 
     // Verify memory state is set
@@ -19,8 +19,8 @@ void main() {
     expect(AppState.vehicleName, 'Pulsar');
     expect(AppState.fullName, 'User One');
 
-    // 2. Perform logout
-    await AppState.clearAuth();
+    // 2. Perform full logout wipe
+    await AppState.clearAllData();
 
     // 3. Verify EVERYTHING is wiped
     expect(AppState.isAuthenticated, isFalse);

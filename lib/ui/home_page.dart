@@ -328,7 +328,7 @@ class _CategoryCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(category.name, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+            Text(category.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
           ],
         ),
       ),
@@ -341,18 +341,14 @@ class _QuickActionsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    return SizedBox(
-      height: 44,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: [
-          _btn(context, Icons.search, 'Search Parts', () => context.push('/search')),
-          const SizedBox(width: 8),
-          _btn(context, Icons.flash_on, 'Quick Service', () => context.push('/quick-service')),
-          const SizedBox(width: 8),
-          _btn(context, Icons.construction, 'View Parts', () => context.push('/spare-parts')),
-        ],
-      ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _btn(context, Icons.search, 'Search Parts', () => context.push('/search')),
+        _btn(context, Icons.flash_on, 'Quick Service', () => context.push('/quick-service')),
+        _btn(context, Icons.construction, 'View Parts', () => context.push('/spare-parts')),
+      ],
     );
   }
   Widget _btn(BuildContext context, IconData icon, String label, VoidCallback onTap) {

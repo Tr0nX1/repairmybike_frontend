@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../data/app_state.dart';
 import '../providers/notifications_provider.dart';
 import '../models/notification.dart';
 
@@ -11,37 +12,42 @@ class NotificationsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncNotifications = ref.watch(notificationsProvider);
+    final hasNotifications = asyncNotifications.maybeWhen(
+      data: (list) => list.isNotEmpty,
+      orElse: () => false,
+    );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: const Color(0xFF0F0F0F),
       appBar: AppBar(
         title: const Text('Notifications', style: TextStyle(fontWeight: FontWeight.bold)),
         elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: const Color(0xFF071A1D),
+        foregroundColor: Colors.white,
         actions: [
-          TextButton(
-            onPressed: () {
-              ref.read(markAllNotificationsReadProvider.future);
-            },
-            child: const Text('Mark all read'),
-          ),
+          if (AppState.isAuthenticated && hasNotifications)
+            TextButton(
+              onPressed: () {
+                ref.read(markAllNotificationsReadProvider.future);
+              },
+              child: const Text('Mark all read', style: TextStyle(color: Color(0xFF01C9F5))),
+            ),
         ],
       ),
       body: asyncNotifications.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => const Center(child: Text('Failed to load notifications')),
+        error: (err, _) => const Center(child: Text('Failed to load notifications', style: TextStyle(color: Colors.redAccent))),
         data: (notifications) {
           if (notifications.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.notifications_none, size: 80, color: Colors.grey[300]),
+                  const Icon(Icons.notifications_none, size: 80, color: Colors.white24),
                   const SizedBox(height: 16),
-                  Text(
+                  const Text(
                     'No notifications yet',
-                    style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                    style: TextStyle(color: Colors.white70, fontSize: 16),
                   ),
                 ],
               ),

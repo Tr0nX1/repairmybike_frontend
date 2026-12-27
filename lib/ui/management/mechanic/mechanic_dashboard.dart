@@ -42,13 +42,15 @@ class MechanicDashboardPage extends ConsumerWidget {
               // Stats Section
               statsAsync.when(
                 data: (stats) {
-                  final bookingStats = stats['booking_status'] ?? {};
+                  final bookingStats = (stats['booking_status'] is Map ? stats['booking_status'] as Map : const {});
+                  final inProgressCount = stats['in_progress'] ?? bookingStats['in_progress'] ?? 0;
+                  final confirmedCount = stats['confirmed'] ?? bookingStats['confirmed'] ?? 0;
                   return Row(
                     children: [
                       Expanded(
                         child: StatCard(
                           title: 'In Progress',
-                          value: '${bookingStats['in_progress'] ?? 0}',
+                          value: '$inProgressCount',
                           icon: Icons.handyman_outlined,
                           color: Colors.purple,
                         ),
@@ -57,7 +59,7 @@ class MechanicDashboardPage extends ConsumerWidget {
                       Expanded(
                         child: StatCard(
                           title: 'Assigned Today',
-                          value: '${bookingStats['confirmed'] ?? 0}',
+                          value: '$confirmedCount',
                           icon: Icons.assignment_outlined,
                           color: Colors.blue,
                         ),

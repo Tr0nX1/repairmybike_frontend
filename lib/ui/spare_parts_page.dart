@@ -90,12 +90,14 @@ class _SparePartsPageState extends ConsumerState<SparePartsPage> {
                   if (parts.isEmpty) {
                     return const Center(child: Text('No parts available'));
                   }
+                  final width = MediaQuery.of(context).size.width;
+                  final crossAxisCount = width >= 1000 ? 4 : width >= 650 ? 3 : 2;
                   return GridView.builder(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      childAspectRatio: 0.85,
+                      childAspectRatio: 0.78,
                     ),
                     itemCount: parts.length,
                     itemBuilder: (context, index) {

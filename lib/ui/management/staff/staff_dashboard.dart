@@ -20,7 +20,7 @@ class _StaffDashboardPageState extends ConsumerState<StaffDashboardPage> with Si
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -40,6 +40,7 @@ class _StaffDashboardPageState extends ConsumerState<StaffDashboardPage> with Si
           controller: _tabController,
           tabs: const [
             Tab(text: 'New'),
+            Tab(text: 'Confirmed'),
             Tab(text: 'Ongoing'),
             Tab(text: 'Completed'),
           ],
@@ -126,13 +127,18 @@ class _StaffDashboardPageState extends ConsumerState<StaffDashboardPage> with Si
             padding: const EdgeInsets.all(16.0),
             child: statsAsync.when(
               data: (stats) {
-                final bookingStats = stats['booking_status'] ?? {};
+                final bookingStats = (stats['booking_status'] is Map ? stats['booking_status'] as Map : const {});
+                final todayCount = stats['pending'] ?? bookingStats['pending'] ?? 0;
+                final pendingCash = stats['pending_cash_amount'];
+                final unpaidDisplay = pendingCash != null
+                    ? '₹${pendingCash.toString()}'
+                    : '${stats['payment_status']?['pending'] ?? 0}';
                 return Row(
                   children: [
                     Expanded(
                       child: StatCard(
-                        title: 'Today',
-                        value: '${bookingStats['pending'] ?? 0}',
+                        title: 'New / Pending',
+                        value: '$todayCount',
                         icon: Icons.new_releases_outlined,
                         color: Colors.orange,
                       ),
@@ -140,8 +146,8 @@ class _StaffDashboardPageState extends ConsumerState<StaffDashboardPage> with Si
                     const SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
-                        title: 'Unpaid',
-                        value: '${stats['payment_status']?['pending'] ?? 0}',
+                        title: 'Cash Due',
+                        value: unpaidDisplay,
                         icon: Icons.payments_outlined,
                         color: Colors.red,
                       ),
@@ -159,6 +165,7 @@ class _StaffDashboardPageState extends ConsumerState<StaffDashboardPage> with Si
               controller: _tabController,
               children: [
                 _BookingList(status: 'pending'),
+                _BookingList(status: 'confirmed'),
                 _BookingList(status: 'in_progress'),
                 _BookingList(status: 'completed'),
               ],
@@ -176,6 +183,7 @@ class _StaffDashboardPageState extends ConsumerState<StaffDashboardPage> with Si
 
   void _refreshLists() {
     ref.invalidate(staffBookingsProvider('pending'));
+    ref.invalidate(staffBookingsProvider('confirmed'));
     ref.invalidate(staffBookingsProvider('in_progress'));
     ref.invalidate(staffBookingsProvider('completed'));
   }
@@ -206,7 +214,7 @@ class _BookingList extends ConsumerWidget {
               final booking = bookings[index];
               return TaskCard(
                 booking: booking,
-                onTap: () {},
+                onTap: () => context.push('/mechanic/job/${booking['id']}'),
                 onStatusUpdate: (newStatus) async {
                   await _updateStatus(context, ref, booking['id'], newStatus);
                 },

@@ -27,6 +27,7 @@ class BookingTimeline extends StatelessWidget {
     if (status.toLowerCase() == 'cancelled') currentIdx = -1;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (int i = 0; i < stages.length; i++) ...[
           _buildStep(

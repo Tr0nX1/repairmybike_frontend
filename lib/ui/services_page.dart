@@ -24,7 +24,7 @@ class _ServicesPageState extends ConsumerState<ServicesPage> {
   @override
   void initState() {
     super.initState();
-    selectedCategoryId = widget.categoryId; // start with tapped category
+    selectedCategoryId = widget.categoryId <= 0 ? null : widget.categoryId;
   }
 
   @override
